@@ -82,6 +82,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${archivo.variable} ${dmSans.variable} ${jetbrainsMono.variable} scroll-smooth`}
     >
       <body

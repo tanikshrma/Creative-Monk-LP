@@ -17,13 +17,31 @@ const NAV_LINKS = [
   { label: 'Contact', href: '#contact' },
 ] as const;
 
-export function Header({ onConsultationClick, onLogoClick }: HeaderProps) {
+function ScrollProgressBar() {
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
     stiffness: 260,
     damping: 32,
     restDelta: 0.001,
   });
+
+  return (
+    <motion.div
+      aria-hidden="true"
+      style={{ scaleX }}
+      className="h-[2px] w-full bg-[#FF4D00] origin-left"
+    />
+  );
+}
+
+const emptySubscribe = () => () => {};
+
+export function Header({ onConsultationClick, onLogoClick }: HeaderProps) {
+  const isMounted = React.useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
 
   const handleLogoClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
@@ -77,11 +95,14 @@ export function Header({ onConsultationClick, onLogoClick }: HeaderProps) {
       </div>
 
       {/* Subtle brand orange scroll hairline */}
-      <motion.div
-        aria-hidden="true"
-        style={{ scaleX }}
-        className="h-[2px] w-full bg-[#FF4D00] origin-left"
-      />
+      {isMounted ? (
+        <ScrollProgressBar />
+      ) : (
+        <div
+          aria-hidden="true"
+          className="h-[2px] w-full bg-[#FF4D00] origin-left scale-x-0"
+        />
+      )}
     </header>
   );
 }
