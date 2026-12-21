@@ -39,6 +39,11 @@ export const metadata: Metadata = {
   alternates: {
     canonical: '/',
   },
+  icons: {
+    icon: [{ url: '/assets/icon.png', type: 'image/png', sizes: '512x512' }],
+    shortcut: ['/assets/icon.png'],
+    apple: [{ url: '/assets/icon.png', type: 'image/png', sizes: '512x512' }],
+  },
   openGraph: {
     title: pageTitle,
     description: pageDescription,
