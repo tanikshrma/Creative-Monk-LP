@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import {
   ArrowRight,
@@ -131,8 +132,22 @@ export function LandingPageClient() {
   }, []);
 
   const scrollToTop = useCallback(() => {
+    if (window.location.hash) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
+
+  const handleHomeLogoClick = useCallback(
+    (e: React.MouseEvent<HTMLAnchorElement>) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+        return;
+      }
+      e.preventDefault();
+      scrollToTop();
+    },
+    [scrollToTop]
+  );
 
   return (
     <MotionConfig reducedMotion="user">
@@ -144,7 +159,10 @@ export function LandingPageClient() {
           Skip to main content
         </a>
 
-        <Header onConsultationClick={() => scrollToForm()} />
+        <Header
+          onConsultationClick={() => scrollToForm()}
+          onLogoClick={scrollToTop}
+        />
 
         <main id="main-content">
           {/* HERO SECTION — Split-screen with Creative Monk warm peach ambient glow & complete form above the fold */}
@@ -540,15 +558,14 @@ export function LandingPageClient() {
             <div className="grid grid-cols-1 md:grid-cols-12 gap-9 lg:gap-12">
               {/* Brand Column */}
               <div className="md:col-span-5 space-y-4 min-w-0">
-                <a
-                  href={CONTACT_INFO.websiteUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <Link
+                  href="/"
+                  onClick={handleHomeLogoClick}
                   className="inline-block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF4D00] rounded-[2px]"
-                  aria-label="Visit Creative Monk official website"
+                  aria-label="Creative Monk — Go to home"
                 >
                   <BrandMark size="footer" />
-                </a>
+                </Link>
                 <p className="text-[14.5px] leading-relaxed text-[#4A4A4F] max-w-[38ch]">
                   Helping businesses grow digitally. A full-service creative, branding, and
                   performance marketing studio based in Chandigarh.

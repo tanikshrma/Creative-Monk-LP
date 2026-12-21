@@ -1,13 +1,14 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
 import { motion, useScroll, useSpring } from 'motion/react';
 import { ArrowRight } from 'lucide-react';
-import { CONTACT_INFO } from '@/lib/agency-data';
 import { BrandMark } from './BrandMark';
 
 interface HeaderProps {
   onConsultationClick: () => void;
+  onLogoClick: () => void;
 }
 
 const NAV_LINKS = [
@@ -16,7 +17,7 @@ const NAV_LINKS = [
   { label: 'Contact', href: '#contact' },
 ] as const;
 
-export function Header({ onConsultationClick }: HeaderProps) {
+export function Header({ onConsultationClick, onLogoClick }: HeaderProps) {
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
     stiffness: 260,
@@ -24,19 +25,26 @@ export function Header({ onConsultationClick }: HeaderProps) {
     restDelta: 0.001,
   });
 
+  const handleLogoClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+      return;
+    }
+    e.preventDefault();
+    onLogoClick();
+  };
+
   return (
     <header className="sticky top-0 z-40 w-full bg-white/92 backdrop-blur-md border-b border-black/[0.08]">
       <div className="max-w-[1280px] mx-auto px-3.5 min-[375px]:px-4 sm:px-8 h-[62px] sm:h-[70px] flex items-center justify-between gap-3 sm:gap-8">
-        {/* Zone 1: Single brand logo linking to official Creative Monk website */}
-        <a
-          href={CONTACT_INFO.websiteUrl}
-          target="_blank"
-          rel="noopener noreferrer"
+        {/* Zone 1: Single brand logo linking back to the top of this landing page */}
+        <Link
+          href="/"
+          onClick={handleLogoClick}
           className="whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF4D00] rounded-[2px]"
-          aria-label="Visit Creative Monk official website"
+          aria-label="Creative Monk — Go to home"
         >
           <BrandMark priority />
-        </a>
+        </Link>
 
         {/* Zone 2: Minimal spaced monospace navigation (desktop) */}
         <nav
