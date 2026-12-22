@@ -13,7 +13,6 @@ interface HeaderProps {
 
 const NAV_LINKS = [
   { label: 'Reviews', href: '#reviews' },
-  { label: 'Services', href: '#services' },
   { label: 'Contact', href: '#contact' },
 ] as const;
 

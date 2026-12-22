@@ -1,9 +1,3 @@
-export interface ServiceItem {
-  index: string;
-  title: string;
-  description: string;
-}
-
 export interface GoogleReview {
   id: string;
   reviewerName: string;
@@ -14,20 +8,48 @@ export interface GoogleReview {
 }
 
 export const SERVICE_OPTIONS = [
-  'Branding',
-  'Web Development',
-  'Graphic Design',
-  'Lead Generation',
-  'Social Media',
-  'Google Ads',
-  'SEO',
-  'Meta Ads',
-  'Content',
-  'Video & Motion',
-  'UI / UX',
-  'Analytics & CRO',
-  'Full-Service Growth Retainer',
+  'Social Media Marketing',
+  'Performance Marketing',
+  'Search Engine Optimisation',
+  'Website Development',
+  'Branding & Creative Design',
+  'Complete Marketing Services',
 ] as const;
+
+export type ServiceOption = (typeof SERVICE_OPTIONS)[number];
+
+export const SERVICE_BUDGET_OPTIONS: Record<ServiceOption, readonly string[]> = {
+  'Performance Marketing': [
+    '₹30,000 – ₹50,000',
+    '₹50,000 – ₹75,000',
+    '₹75,000+',
+  ],
+  'Social Media Marketing': [
+    '₹50,000 – ₹80,000',
+    '₹80,000 – ₹1,00,000',
+    '₹1,00,000+',
+  ],
+  'Search Engine Optimisation': [
+    '₹30,000 – ₹50,000',
+    '₹50,000 – ₹75,000',
+    '₹75,000+',
+  ],
+  'Website Development': [
+    '₹15,000 – ₹30,000',
+    '₹30,000 – ₹50,000',
+    '₹50,000+',
+  ],
+  'Branding & Creative Design': [
+    '₹30,000 – ₹50,000',
+    '₹50,000 – ₹75,000',
+    '₹75,000+',
+  ],
+  'Complete Marketing Services': [
+    '₹1,00,000 – ₹1,50,000',
+    '₹1,50,000 – ₹2,00,000',
+    '₹2,00,000+',
+  ],
+};
 
 export const TRUST_INDICATORS = [
   {
@@ -107,75 +129,11 @@ export const GOOGLE_REVIEWS: GoogleReview[] = [
   },
 ];
 
-export const SERVICES: ServiceItem[] = [
-  {
-    index: '01',
-    title: 'Branding',
-    description: 'Identity systems built to scale across every surface.',
-  },
-  {
-    index: '02',
-    title: 'Web Development',
-    description: 'Fast, accessible, conversion-shaped sites & stores.',
-  },
-  {
-    index: '03',
-    title: 'Graphic Design',
-    description: 'Campaigns, decks and social creative, on-brand.',
-  },
-  {
-    index: '04',
-    title: 'Lead Generation',
-    description: 'Funnels engineered around your unit economics.',
-  },
-  {
-    index: '05',
-    title: 'Social Media',
-    description: 'Always-on content that earns attention.',
-  },
-  {
-    index: '06',
-    title: 'Google Ads',
-    description: 'Search & shopping that buys profit, not clicks.',
-  },
-  {
-    index: '07',
-    title: 'SEO',
-    description: 'Compounding organic visibility, technical to content.',
-  },
-  {
-    index: '08',
-    title: 'Meta Ads',
-    description: 'Paid social creative tuned for the feed.',
-  },
-  {
-    index: '09',
-    title: 'Content',
-    description: 'Words that rank and persuade, in your voice.',
-  },
-  {
-    index: '10',
-    title: 'Video & Motion',
-    description: 'Reels, films and motion built to travel.',
-  },
-  {
-    index: '11',
-    title: 'UI / UX',
-    description: 'Product and site experiences people finish.',
-  },
-  {
-    index: '12',
-    title: 'Analytics & CRO',
-    description: 'Measure, learn, reinvest, month after month.',
-  },
-];
-
 export const CONTACT_INFO = {
   websiteUrl: 'https://thecreativemonk.in/',
   email: 'info@thecreativemonk.in',
   phoneDisplay: '+91 94634 45566',
   phoneHref: 'tel:+919463445566',
-  whatsappHref: 'https://wa.me/919463445566',
   googleProfileUrl: 'https://share.google/zLEiPCeADp2MP9FlV',
   googleReviewUrl: 'https://g.page/r/CQIi_whnhyCcEAE/review',
   address: 'Office 11-12, 9th Floor, Sushma Infinium, Zirakpur, Punjab 140603',
@@ -184,7 +142,6 @@ export const CONTACT_INFO = {
     { label: 'Instagram', href: 'https://www.instagram.com/thecreativemonk/' },
     { label: 'Facebook', href: 'https://www.facebook.com/thecreativemonk/' },
     { label: 'YouTube', href: 'https://www.youtube.com/@thecreativemonk' },
-    { label: 'WhatsApp', href: 'https://wa.me/919463445566' },
     { label: 'Google Reviews', href: 'https://share.google/zLEiPCeADp2MP9FlV' },
   ],
 } as const;

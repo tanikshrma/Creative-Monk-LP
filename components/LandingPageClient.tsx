@@ -17,7 +17,6 @@ import {
 import {
   CONTACT_INFO,
   GOOGLE_REVIEWS,
-  SERVICES,
   TRUST_INDICATORS,
 } from '@/lib/agency-data';
 import { BrandMark } from './BrandMark';
@@ -439,61 +438,10 @@ export function LandingPageClient() {
             </div>
           </section>
 
-          {/* SECTION 4: OUR SERVICES — All 12 Capabilities in Clean Editorial Rows */}
-          <section
-            id="services"
-            className="relative overflow-hidden scroll-mt-20 border-t border-black/[0.08] bg-[#FAFAFA] py-16 sm:py-20 lg:py-24"
-          >
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_50%_55%_at_6%_25%,rgba(255,77,0,0.09),transparent_68%)]"
-            />
-
-            <div className="relative max-w-[1280px] mx-auto px-4 sm:px-8">
-              <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 sm:gap-6 mb-9 sm:mb-10">
-                <div className="max-w-xl">
-                  <p className="font-mono text-[12px] font-medium tracking-[0.08em] text-[#D43B00] mb-3">
-                    Capabilities
-                  </p>
-                  <h2 className="font-display font-black text-[clamp(1.85rem,3.4vw,3rem)] leading-[1.03] tracking-[-0.035em] text-[#0F0F0F] text-balance">
-                    Our Services
-                  </h2>
-                </div>
-                <p className="text-[15px] text-[#4A4A4F] max-w-[44ch] leading-relaxed">
-                  Strategy, design, code, and performance built in-house under one roof.
-                </p>
-              </div>
-
-              <div className="border-t border-black/[0.12] bg-white/55 backdrop-blur-xs rounded-[2px]">
-                {SERVICES.map((service) => (
-                  <div
-                    key={service.index}
-                    className="group w-full border-b border-black/[0.12] py-4 sm:py-6 px-3 sm:px-5 grid grid-cols-1 md:grid-cols-12 gap-1.5 md:gap-6 items-center hover:bg-white/95 transition-colors duration-150"
-                  >
-                    <div className="md:col-span-5 flex items-baseline gap-3 sm:gap-4 min-w-0">
-                      <span className="font-mono text-[11px] sm:text-[11.5px] text-[#737373] group-hover:text-[#FF4D00] tabular-nums transition-colors duration-150 shrink-0">
-                        {service.index}
-                      </span>
-                      <h3 className="font-display font-black text-[20px] sm:text-[25px] tracking-[-0.03em] text-[#0F0F0F] group-hover:text-[#FF4D00] leading-[1.12] transition-colors duration-150">
-                        {service.title}
-                      </h3>
-                    </div>
-
-                    <div className="md:col-span-7 pl-7 sm:pl-8 md:pl-0">
-                      <p className="text-[14px] sm:text-[15px] text-[#4A4A4F] group-hover:text-[#0F0F0F] leading-snug transition-colors duration-150">
-                        {service.description}
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </section>
-
-          {/* SECTION 5: FINAL CTA */}
+          {/* SECTION 4: FINAL CTA */}
           <section
             id="contact"
-            className="scroll-mt-20 border-t border-black/[0.08] bg-white pt-16 pb-14 sm:pt-20 sm:pb-16 lg:pt-24 lg:pb-20"
+            className="scroll-mt-20 border-t border-black/[0.08] bg-[#FAFAFA] pt-16 pb-16 sm:pt-20 sm:pb-20 lg:pt-24 lg:pb-24"
           >
             <div className="max-w-[1280px] mx-auto px-4 sm:px-8">
               <motion.div
@@ -501,7 +449,7 @@ export function LandingPageClient() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.2 }}
                 transition={{ duration: 0.4, ease: EASE_OUT_EXPO }}
-                className="relative overflow-hidden bg-[#F2F2F2]/75 border border-black/[0.09] rounded-[2px] px-5 py-10 sm:px-12 sm:py-14 lg:px-14 lg:py-16"
+                className="relative overflow-hidden bg-white border border-black/[0.09] rounded-[2px] px-5 py-10 sm:px-12 sm:py-14 lg:px-14 lg:py-16"
               >
                 <div
                   aria-hidden="true"
@@ -526,7 +474,7 @@ export function LandingPageClient() {
                     </p>
                   </div>
 
-                  <div className="flex flex-col sm:flex-row lg:flex-col xl:flex-row items-stretch sm:items-center gap-3 sm:gap-3.5 shrink-0">
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center shrink-0">
                     <button
                       type="button"
                       onClick={() => scrollToForm()}
@@ -535,16 +483,6 @@ export function LandingPageClient() {
                       <span>START YOUR PROJECT</span>
                       <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
                     </button>
-
-                    <a
-                      href={CONTACT_INFO.whatsappHref}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-2 px-6 py-3.5 min-h-[48px] sm:min-h-[50px] font-mono text-[12px] sm:text-[12.5px] font-medium tracking-[0.06em] text-[#0F0F0F] bg-white/85 hover:bg-white border border-black/[0.14] rounded-[2px] transition-colors duration-150 whitespace-nowrap shrink-0"
-                    >
-                      <span>Chat on WhatsApp</span>
-                      <ArrowUpRight className="w-4 h-4 text-[#4A4A4F] shrink-0" aria-hidden="true" />
-                    </a>
                   </div>
                 </div>
               </motion.div>
@@ -553,7 +491,7 @@ export function LandingPageClient() {
         </main>
 
         {/* QUIET AGENCY FOOTER */}
-        <footer className="border-t border-black/[0.08] bg-[#FAFAFA] py-12 lg:py-14">
+        <footer className="border-t border-black/[0.08] bg-white py-12 lg:py-14">
           <div className="max-w-[1280px] mx-auto px-4 sm:px-8">
             <div className="grid grid-cols-1 md:grid-cols-12 gap-9 lg:gap-12">
               {/* Brand Column */}

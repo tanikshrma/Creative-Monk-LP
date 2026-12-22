@@ -1,5 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { SERVICE_OPTIONS } from '@/lib/agency-data';
+import {
+  SERVICE_BUDGET_OPTIONS,
+  SERVICE_OPTIONS,
+  type ServiceOption,
+} from '@/lib/agency-data';
 
 interface EnquiryPayload {
   fullName?: string;
@@ -7,6 +11,7 @@ interface EnquiryPayload {
   email?: string;
   company?: string;
   service?: string;
+  budget?: string;
   details?: string;
 }
 
@@ -49,6 +54,7 @@ export async function POST(req: NextRequest) {
     const email = typeof body.email === 'string' ? body.email.trim() : '';
     const company = typeof body.company === 'string' ? body.company.trim() : '';
     const service = typeof body.service === 'string' ? body.service.trim() : '';
+    const budget = typeof body.budget === 'string' ? body.budget.trim() : '';
     const details = typeof body.details === 'string' ? body.details.trim() : '';
 
     const errors: Record<string, string> = {};
@@ -72,6 +78,11 @@ export async function POST(req: NextRequest) {
 
     if (!service || !ALLOWED_SERVICES.has(service)) {
       errors.service = 'Please select a service.';
+    } else {
+      const allowedBudgets = SERVICE_BUDGET_OPTIONS[service as ServiceOption];
+      if (!budget || !allowedBudgets.includes(budget)) {
+        errors.budget = 'Please select a budget range for the chosen service.';
+      }
     }
 
     if (details.length < 10 || details.length > MAX_LENGTHS.details) {
@@ -97,6 +108,7 @@ export async function POST(req: NextRequest) {
           fullName,
           company: company || null,
           service,
+          budget,
         },
       },
       { status: 200, headers: NO_STORE_HEADERS }

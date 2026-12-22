@@ -1,5 +1,5 @@
 import { LandingPageClient } from '@/components/LandingPageClient';
-import { CONTACT_INFO, SERVICES } from '@/lib/agency-data';
+import { CONTACT_INFO, SERVICE_OPTIONS } from '@/lib/agency-data';
 import { getSiteUrl } from '@/lib/site-url';
 
 export default function HomePage() {
@@ -41,12 +41,11 @@ export default function HomePage() {
     hasOfferCatalog: {
       '@type': 'OfferCatalog',
       name: 'Digital Marketing & Branding Services',
-      itemListElement: SERVICES.map((service) => ({
+      itemListElement: SERVICE_OPTIONS.map((serviceName) => ({
         '@type': 'Offer',
         itemOffered: {
           '@type': 'Service',
-          name: service.title,
-          description: service.description,
+          name: serviceName,
         },
       })),
     },
