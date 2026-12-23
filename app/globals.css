@@ -12,6 +12,44 @@
     color: #0f0f0f;
   }
 
+  /* Custom Creative Monk orange scrollbar for Chromium, Safari, and Edge */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #f0f0f0;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: #ff4d00;
+    border-radius: 2px;
+    border: 1px solid #f0f0f0;
+    transition: background-color 150ms ease;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: #e64500;
+  }
+
+  ::-webkit-scrollbar-thumb:active {
+    background-color: #d43b00;
+  }
+
+  ::-webkit-scrollbar-corner {
+    background: #f0f0f0;
+  }
+
+  /* Fallback standard scrollbar properties for Firefox (scoped so Chromium honors ::-webkit-scrollbar) */
+  @supports not selector(::-webkit-scrollbar) {
+    html,
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: #ff4d00 #f0f0f0;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     html {
       scroll-behavior: auto !important;

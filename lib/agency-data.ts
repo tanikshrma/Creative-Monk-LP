@@ -8,48 +8,46 @@ export interface GoogleReview {
 }
 
 export const SERVICE_OPTIONS = [
-  'Social Media Marketing',
   'Performance Marketing',
-  'Search Engine Optimisation',
+  'Social Media Marketing',
   'Website Development',
+  'SEO',
   'Branding & Creative Design',
-  'Complete Marketing Services',
+  'Complete Marketing Solutions',
 ] as const;
 
 export type ServiceOption = (typeof SERVICE_OPTIONS)[number];
 
-export const SERVICE_BUDGET_OPTIONS: Record<ServiceOption, readonly string[]> = {
-  'Performance Marketing': [
-    '₹30,000 – ₹50,000',
-    '₹50,000 – ₹75,000',
-    '₹75,000+',
-  ],
-  'Social Media Marketing': [
-    '₹50,000 – ₹80,000',
-    '₹80,000 – ₹1,00,000',
-    '₹1,00,000+',
-  ],
-  'Search Engine Optimisation': [
-    '₹30,000 – ₹50,000',
-    '₹50,000 – ₹75,000',
-    '₹75,000+',
-  ],
-  'Website Development': [
-    '₹15,000 – ₹30,000',
-    '₹30,000 – ₹50,000',
-    '₹50,000+',
-  ],
-  'Branding & Creative Design': [
-    '₹30,000 – ₹50,000',
-    '₹50,000 – ₹75,000',
-    '₹75,000+',
-  ],
-  'Complete Marketing Services': [
-    '₹1,00,000 – ₹1,50,000',
-    '₹1,50,000 – ₹2,00,000',
-    '₹2,00,000+',
-  ],
-};
+export const BUSINESS_INDUSTRY_OPTIONS = [
+  'Real Estate',
+  'Healthcare',
+  'Education',
+  'Restaurant / Hospitality',
+  'Fashion / Beauty / Retail',
+  'E-commerce / D2C',
+  'Other',
+] as const;
+
+export type BusinessIndustryOption = (typeof BUSINESS_INDUSTRY_OPTIONS)[number];
+
+export const MONTHLY_BUDGET_OPTIONS = [
+  'Below ₹15,000',
+  '₹15,000–₹30,000',
+  '₹30,000–₹50,000',
+  '₹50,000–₹1 lakh',
+  'Above ₹1 lakh',
+] as const;
+
+export type MonthlyBudgetOption = (typeof MONTHLY_BUDGET_OPTIONS)[number];
+
+export const STARTING_TIMELINE_OPTIONS = [
+  'Immediately',
+  'Within 15 days',
+  'Within 30 days',
+  'Just exploring',
+] as const;
+
+export type StartingTimelineOption = (typeof STARTING_TIMELINE_OPTIONS)[number];
 
 export const TRUST_INDICATORS = [
   {

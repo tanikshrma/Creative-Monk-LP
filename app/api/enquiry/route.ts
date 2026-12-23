@@ -1,23 +1,35 @@
 import { NextRequest, NextResponse } from 'next/server';
 import {
-  SERVICE_BUDGET_OPTIONS,
+  BUSINESS_INDUSTRY_OPTIONS,
+  MONTHLY_BUDGET_OPTIONS,
   SERVICE_OPTIONS,
+  STARTING_TIMELINE_OPTIONS,
+  type BusinessIndustryOption,
+  type MonthlyBudgetOption,
   type ServiceOption,
+  type StartingTimelineOption,
 } from '@/lib/agency-data';
+import { saveEnquiryRecord } from '@/lib/enquiry-store';
 
 interface EnquiryPayload {
-  fullName?: string;
-  phone?: string;
-  email?: string;
-  company?: string;
-  service?: string;
-  budget?: string;
-  details?: string;
+  fullName?: unknown;
+  phone?: unknown;
+  email?: unknown;
+  company?: unknown;
+  businessIndustry?: unknown;
+  otherIndustry?: unknown;
+  services?: unknown;
+  monthlyBudget?: unknown;
+  startingTimeline?: unknown;
+  details?: unknown;
 }
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_DIGITS_REGEX = /\d/g;
+const ALLOWED_INDUSTRIES = new Set<string>(BUSINESS_INDUSTRY_OPTIONS);
 const ALLOWED_SERVICES = new Set<string>(SERVICE_OPTIONS);
+const ALLOWED_BUDGETS = new Set<string>(MONTHLY_BUDGET_OPTIONS);
+const ALLOWED_TIMELINES = new Set<string>(STARTING_TIMELINE_OPTIONS);
 const NO_STORE_HEADERS = { 'Cache-Control': 'no-store' };
 
 const MAX_LENGTHS = {
@@ -25,6 +37,7 @@ const MAX_LENGTHS = {
   phone: 30,
   email: 150,
   company: 120,
+  otherIndustry: 100,
   details: 2000,
 } as const;
 
@@ -53,9 +66,34 @@ export async function POST(req: NextRequest) {
     const phone = typeof body.phone === 'string' ? body.phone.trim() : '';
     const email = typeof body.email === 'string' ? body.email.trim() : '';
     const company = typeof body.company === 'string' ? body.company.trim() : '';
-    const service = typeof body.service === 'string' ? body.service.trim() : '';
-    const budget = typeof body.budget === 'string' ? body.budget.trim() : '';
+    const businessIndustry =
+      typeof body.businessIndustry === 'string' ? body.businessIndustry.trim() : '';
+    const otherIndustry =
+      typeof body.otherIndustry === 'string' ? body.otherIndustry.trim() : '';
+    const monthlyBudget =
+      typeof body.monthlyBudget === 'string' ? body.monthlyBudget.trim() : '';
+    const startingTimeline =
+      typeof body.startingTimeline === 'string' ? body.startingTimeline.trim() : '';
     const details = typeof body.details === 'string' ? body.details.trim() : '';
+
+    const rawServices = Array.isArray(body.services) ? body.services : [];
+    const normalizedServices: ServiceOption[] = [];
+    let hasInvalidService = false;
+
+    for (const item of rawServices) {
+      if (typeof item !== 'string') {
+        hasInvalidService = true;
+        break;
+      }
+      const trimmed = item.trim();
+      if (!ALLOWED_SERVICES.has(trimmed)) {
+        hasInvalidService = true;
+        break;
+      }
+      if (!normalizedServices.includes(trimmed as ServiceOption)) {
+        normalizedServices.push(trimmed as ServiceOption);
+      }
+    }
 
     const errors: Record<string, string> = {};
 
@@ -76,13 +114,29 @@ export async function POST(req: NextRequest) {
       errors.company = 'Company name must be 120 characters or fewer.';
     }
 
-    if (!service || !ALLOWED_SERVICES.has(service)) {
-      errors.service = 'Please select a service.';
-    } else {
-      const allowedBudgets = SERVICE_BUDGET_OPTIONS[service as ServiceOption];
-      if (!budget || !allowedBudgets.includes(budget)) {
-        errors.budget = 'Please select a budget range for the chosen service.';
-      }
+    if (!businessIndustry || !ALLOWED_INDUSTRIES.has(businessIndustry)) {
+      errors.businessIndustry = 'Please select the type of business you operate.';
+    } else if (
+      businessIndustry === 'Other' &&
+      (otherIndustry.length < 2 || otherIndustry.length > MAX_LENGTHS.otherIndustry)
+    ) {
+      errors.otherIndustry = 'Please specify your business type (2–100 characters).';
+    }
+
+    if (
+      !Array.isArray(body.services) ||
+      hasInvalidService ||
+      normalizedServices.length === 0
+    ) {
+      errors.services = 'Please select at least one service.';
+    }
+
+    if (!monthlyBudget || !ALLOWED_BUDGETS.has(monthlyBudget)) {
+      errors.monthlyBudget = 'Please select your approximate monthly marketing budget.';
+    }
+
+    if (!startingTimeline || !ALLOWED_TIMELINES.has(startingTimeline)) {
+      errors.startingTimeline = 'Please select when you are planning to start.';
     }
 
     if (details.length < 10 || details.length > MAX_LENGTHS.details) {
@@ -97,18 +151,47 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    const validIndustry = businessIndustry as BusinessIndustryOption;
+    const resolvedOtherIndustry =
+      validIndustry === 'Other' ? otherIndustry : null;
+    const resolvedIndustry =
+      validIndustry === 'Other' && resolvedOtherIndustry
+        ? `Other (${resolvedOtherIndustry})`
+        : validIndustry;
+
     const referenceId = `CM-${Date.now().toString(36).toUpperCase().slice(-6)}`;
+    const receivedAt = new Date().toISOString();
+
+    const storedRecord = saveEnquiryRecord({
+      referenceId,
+      receivedAt,
+      fullName,
+      phone,
+      email,
+      company: company || null,
+      businessIndustry: validIndustry,
+      otherIndustry: resolvedOtherIndustry,
+      resolvedIndustry,
+      services: normalizedServices,
+      monthlyBudget: monthlyBudget as MonthlyBudgetOption,
+      startingTimeline: startingTimeline as StartingTimelineOption,
+      details,
+    });
 
     return NextResponse.json(
       {
         ok: true,
-        referenceId,
-        receivedAt: new Date().toISOString(),
+        referenceId: storedRecord.referenceId,
+        receivedAt: storedRecord.receivedAt,
         summary: {
-          fullName,
-          company: company || null,
-          service,
-          budget,
+          fullName: storedRecord.fullName,
+          company: storedRecord.company,
+          businessIndustry: storedRecord.businessIndustry,
+          otherIndustry: storedRecord.otherIndustry,
+          resolvedIndustry: storedRecord.resolvedIndustry,
+          services: storedRecord.services,
+          monthlyBudget: storedRecord.monthlyBudget,
+          startingTimeline: storedRecord.startingTimeline,
         },
       },
       { status: 200, headers: NO_STORE_HEADERS }
