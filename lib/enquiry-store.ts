@@ -18,7 +18,7 @@ export interface EnquiryRecord {
   services: ServiceOption[];
   monthlyBudget: MonthlyBudgetOption;
   startingTimeline: StartingTimelineOption;
-  details: string;
+  details: string | null;
 }
 
 const MAX_STORED_ENQUIRIES = 500;

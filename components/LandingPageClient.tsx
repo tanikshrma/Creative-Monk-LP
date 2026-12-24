@@ -28,7 +28,7 @@ const EASE_OUT_EXPO = [0.16, 1, 0.3, 1] as const;
 const REVIEWS_PER_PAGE = 3;
 
 export function LandingPageClient() {
-  const [selectedService, setSelectedService] = useState<string>('');
+  const [selectedServices, setSelectedServices] = useState<string[]>([]);
   const [submitted, setSubmitted] = useState<SubmissionSuccess | null>(null);
   const [reviewPage, setReviewPage] = useState<number>(0);
   const [activeMobileSlide, setActiveMobileSlide] = useState<number>(0);
@@ -111,7 +111,7 @@ export function LandingPageClient() {
 
   const scrollToForm = useCallback((serviceName?: string) => {
     if (serviceName) {
-      setSelectedService(serviceName);
+      setSelectedServices([serviceName]);
       setSubmitted(null);
     }
 
@@ -165,27 +165,27 @@ export function LandingPageClient() {
 
         <main id="main-content">
           {/* HERO SECTION — Split-screen with Creative Monk warm peach ambient glow & complete form above the fold */}
-          <section className="relative overflow-hidden bg-[#FAFAFA]">
+          <section className="relative z-20 overflow-visible bg-[#FAFAFA]">
             {/* Signature warm peach-orange ambient washes from Creative Monk light theme */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_55%_55%_at_12%_18%,rgba(255,77,0,0.16),transparent_68%),radial-gradient(ellipse_48%_52%_at_92%_85%,rgba(255,105,40,0.13),transparent_68%)]"
+              className="pointer-events-none absolute inset-0 overflow-hidden bg-[radial-gradient(ellipse_55%_55%_at_12%_18%,rgba(255,77,0,0.16),transparent_68%),radial-gradient(ellipse_48%_52%_at_92%_85%,rgba(255,105,40,0.13),transparent_68%)]"
             />
 
-            <div className="relative max-w-[1280px] mx-auto px-4 sm:px-8 py-14 sm:py-16 lg:py-10 lg:min-h-[min(calc(100vh-72px),820px)] flex items-center">
+            <div className="relative max-w-[1280px] mx-auto px-4 sm:px-8 py-14 sm:py-16 lg:py-14 lg:min-h-[min(calc(100vh-72px),820px)] flex items-center">
               <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-11 items-center">
                 {/* Left Column: Heavy Archivo Headline, Supporting Copy, 3 Frosted Trust Cards & Studio Contact */}
                 <motion.div
                   initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.4, ease: EASE_OUT_EXPO }}
-                  className="lg:col-span-6 flex flex-col justify-center min-w-0"
+                  className="lg:col-span-6 xl:col-span-5 flex flex-col justify-center min-w-0"
                 >
                   <p className="font-mono text-[11.5px] sm:text-[12px] tracking-[0.06em] sm:tracking-[0.08em] text-[#4A4A4F] mb-3.5 sm:mb-5">
                     Strategy · Branding · Performance Marketing
                   </p>
 
-                  <h1 className="font-display font-black text-[clamp(2.25rem,8.8vw,3.45rem)] sm:text-[clamp(2.75rem,5.4vw,3.85rem)] lg:text-[clamp(2.75rem,4.6vw,4.15rem)] leading-[0.98] tracking-[-0.04em] text-[#0F0F0F] text-balance">
+                  <h1 className="font-display font-black text-[clamp(2.25rem,8.8vw,3.45rem)] sm:text-[clamp(2.75rem,5.4vw,3.85rem)] lg:text-[clamp(2.65rem,4.1vw,3.85rem)] leading-[0.98] tracking-[-0.04em] text-[#0F0F0F] text-balance">
                     Let&apos;s Grow Your Business.{' '}
                     <span className="text-[#FF4D00] inline-flex items-baseline">
                       <span>Together.</span>
@@ -196,22 +196,22 @@ export function LandingPageClient() {
                     </span>
                   </h1>
 
-                  <p className="mt-4 sm:mt-5 text-[15.5px] sm:text-[17.5px] leading-[1.6] text-[#4A4A4F] max-w-[48ch]">
+                  <p className="mt-4 sm:mt-5 text-[15.5px] sm:text-[17px] leading-[1.6] text-[#4A4A4F] max-w-[46ch]">
                     Creative strategies, powerful branding and digital marketing that help
                     businesses stand out and grow.
                   </p>
 
                   {/* Three Trust Indicators in signature Creative Monk frosted neutral cards */}
-                  <div className="mt-6 sm:mt-8 grid grid-cols-3 gap-2.5 sm:gap-4">
+                  <div className="mt-6 sm:mt-8 grid grid-cols-3 gap-2.5 sm:gap-3.5">
                     {TRUST_INDICATORS.map((metric) => {
                       const isGoogleRating = metric.suffix === '★';
 
                       return (
                         <div
                           key={metric.label}
-                          className="min-w-0 bg-[#F0F0F0]/70 backdrop-blur-sm border border-black/[0.09] rounded-[2px] py-3.5 px-3 sm:p-5"
+                          className="min-w-0 bg-[#F0F0F0]/70 backdrop-blur-sm border border-black/[0.09] rounded-[2px] py-3.5 px-3 sm:p-4 xl:p-5"
                         >
-                          <div className="font-display font-black text-[23px] min-[375px]:text-[27px] sm:text-[34px] leading-none tracking-[-0.035em] text-[#0F0F0F] tabular-nums flex items-baseline gap-0.5">
+                          <div className="font-display font-black text-[23px] min-[375px]:text-[27px] sm:text-[32px] leading-none tracking-[-0.035em] text-[#0F0F0F] tabular-nums flex items-baseline gap-0.5">
                             <span>{metric.value}</span>
                             {isGoogleRating ? (
                               <Star
@@ -222,7 +222,7 @@ export function LandingPageClient() {
                               <span className="text-[#FF4D00]">{metric.suffix}</span>
                             )}
                           </div>
-                          <p className="mt-2 sm:mt-2.5 font-mono text-[9.5px] min-[375px]:text-[10.5px] sm:text-[11px] tracking-[0.03em] sm:tracking-[0.06em] text-[#4A4A4F] leading-snug break-words">
+                          <p className="mt-2 sm:mt-2.5 font-mono text-[9.5px] min-[375px]:text-[10.5px] sm:text-[11px] tracking-[0.03em] sm:tracking-[0.05em] text-[#4A4A4F] leading-snug break-words">
                             {metric.label}
                           </p>
                         </div>
@@ -257,11 +257,11 @@ export function LandingPageClient() {
                   initial={{ opacity: 0, y: 14 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.45, delay: 0.06, ease: EASE_OUT_EXPO }}
-                  className="lg:col-span-6 min-w-0"
+                  className="lg:col-span-6 xl:col-span-7 min-w-0 relative z-30"
                 >
                   <EnquiryForm
-                    selectedService={selectedService}
-                    onServiceChange={setSelectedService}
+                    selectedServices={selectedServices}
+                    onServicesChange={setSelectedServices}
                     submitted={submitted}
                     onSubmittedChange={setSubmitted}
                     nameInputRef={nameInputRef}
@@ -274,7 +274,7 @@ export function LandingPageClient() {
           {/* SECTION 3: CLIENT REVIEWS — Authentic Verified Google Reviews */}
           <section
             id="reviews"
-            className="relative overflow-x-clip scroll-mt-20 border-t border-black/[0.08] bg-white py-16 sm:py-20 lg:py-24"
+            className="relative z-10 overflow-x-clip scroll-mt-20 border-t border-black/[0.08] bg-white py-16 sm:py-20 lg:py-24"
           >
             <div
               aria-hidden="true"

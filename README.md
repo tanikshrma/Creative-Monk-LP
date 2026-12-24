@@ -137,9 +137,10 @@ Validates consultation form submissions (including verifying that `budget` belon
   "email": "jane@company.com",
   "phone": "+91 94634 45566",
   "company": "Acme Brand",
-  "service": "Performance Marketing",
-  "budget": "₹30,000 – ₹50,000",
-  "details": "Looking to scale paid acquisition campaigns and improve ROAS."
+  "services": ["Performance Marketing", "Social Media Marketing"],
+  "industry": "E-commerce & Retail",
+  "budget": "₹50,000 – ₹1,00,000",
+  "timeline": "Immediately (Within 1 week)"
 }
 ```
 

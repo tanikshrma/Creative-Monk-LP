@@ -30,8 +30,8 @@ export interface SubmissionSuccess {
 }
 
 interface EnquiryFormProps {
-  selectedService?: string;
-  onServiceChange?: (service: string) => void;
+  selectedServices?: string[];
+  onServicesChange?: (services: string[]) => void;
   submitted: SubmissionSuccess | null;
   onSubmittedChange: (result: SubmissionSuccess | null) => void;
   nameInputRef: React.RefObject<HTMLInputElement | null>;
@@ -43,7 +43,6 @@ interface FormValues {
   email: string;
   company: string;
   otherIndustry: string;
-  details: string;
 }
 
 interface FormErrors {
@@ -55,18 +54,16 @@ interface FormErrors {
   services?: string;
   monthlyBudget?: string;
   startingTimeline?: string;
-  details?: string;
   general?: string;
 }
 
 type DropdownKey = 'industry' | 'services' | 'budget' | 'timeline';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const VALID_SERVICES_SET = new Set<string>(SERVICE_OPTIONS);
 
 export function EnquiryForm({
-  selectedService = '',
-  onServiceChange,
+  selectedServices: propSelectedServices,
+  onServicesChange,
   submitted,
   onSubmittedChange,
   nameInputRef,
@@ -77,15 +74,9 @@ export function EnquiryForm({
     email: '',
     company: '',
     otherIndustry: '',
-    details: '',
   });
   const [businessIndustry, setBusinessIndustry] = useState<string>('');
-  const [selectedServices, setSelectedServices] = useState<string[]>(() =>
-    selectedService && VALID_SERVICES_SET.has(selectedService)
-      ? [selectedService]
-      : []
-  );
-  const [prevSelectedService, setPrevSelectedService] = useState<string>(selectedService);
+  const [localServices, setLocalServices] = useState<string[]>([]);
   const [monthlyBudget, setMonthlyBudget] = useState<string>('');
   const [startingTimeline, setStartingTimeline] = useState<string>('');
   const [errors, setErrors] = useState<FormErrors>({});
@@ -95,6 +86,17 @@ export function EnquiryForm({
   const [openDropdown, setOpenDropdown] = useState<DropdownKey | null>(null);
   const [highlightedIndex, setHighlightedIndex] = useState<number>(0);
 
+  const selectedServices = propSelectedServices ?? localServices;
+
+  const updateSelectedServices = (updater: (prev: string[]) => string[]) => {
+    const next = updater(selectedServices);
+    if (onServicesChange) {
+      onServicesChange(next);
+    } else {
+      setLocalServices(next);
+    }
+  };
+
   const industryContainerRef = useRef<HTMLDivElement | null>(null);
   const industryTriggerRef = useRef<HTMLButtonElement | null>(null);
   const servicesContainerRef = useRef<HTMLDivElement | null>(null);
@@ -103,15 +105,6 @@ export function EnquiryForm({
   const budgetTriggerRef = useRef<HTMLButtonElement | null>(null);
   const timelineContainerRef = useRef<HTMLDivElement | null>(null);
   const timelineTriggerRef = useRef<HTMLButtonElement | null>(null);
-
-  if (selectedService !== prevSelectedService) {
-    setPrevSelectedService(selectedService);
-    if (selectedService && VALID_SERVICES_SET.has(selectedService)) {
-      setSelectedServices((prev) =>
-        prev.includes(selectedService) ? prev : [...prev, selectedService]
-      );
-    }
-  }
 
   useEffect(() => {
     if (!openDropdown) return;
@@ -186,9 +179,6 @@ export function EnquiryForm({
     if (!timeline) {
       nextErrors.startingTimeline = 'Select your starting timeline.';
     }
-    if (data.details.trim().length < 10) {
-      nextErrors.details = 'Add a short note about your project (10+ characters).';
-    }
 
     return nextErrors;
   };
@@ -213,7 +203,7 @@ export function EnquiryForm({
   };
 
   const handleServiceToggle = (service: ServiceOption) => {
-    setSelectedServices((prev) =>
+    updateSelectedServices((prev) =>
       prev.includes(service)
         ? prev.filter((item) => item !== service)
         : [...prev, service]
@@ -338,7 +328,6 @@ export function EnquiryForm({
           services: selectedServices,
           monthlyBudget,
           startingTimeline,
-          details: values.details,
         }),
       });
 
@@ -373,14 +362,13 @@ export function EnquiryForm({
         email: '',
         company: '',
         otherIndustry: '',
-        details: '',
       });
       setBusinessIndustry('');
-      setSelectedServices([]);
+      setLocalServices([]);
+      onServicesChange?.([]);
       setMonthlyBudget('');
       setStartingTimeline('');
       setOpenDropdown(null);
-      onServiceChange?.('');
     } catch {
       setErrors({
         general: 'Connection interrupted. Please try submitting again or call us directly.',
@@ -391,26 +379,23 @@ export function EnquiryForm({
   };
 
   const labelBaseClass =
-    'block font-mono text-[10.5px] font-medium tracking-[0.12em] text-[#555555] uppercase mb-1.5';
-
-  const questionLabelClass =
-    'block text-[12.5px] font-semibold text-[#0F0F0F] leading-snug sm:min-h-[2.15rem] sm:flex sm:items-end mb-1.5';
+    'block font-mono text-[10.5px] sm:text-[11px] font-medium tracking-[0.1em] text-[#4A4A4F] uppercase mb-2';
 
   const inputBaseClass =
-    'w-full bg-[#F1F2F4] text-[#0F0F0F] placeholder-[#6B7280] text-[14px] px-3.5 py-2 min-h-[40px] rounded-[2px] border transition-colors duration-150 focus:bg-white focus:outline-none focus:border-[#FF4D00]';
+    'w-full bg-[#F4F5F7] text-[#0F0F0F] placeholder-[#6B7280] text-[14px] px-3.5 py-2.5 min-h-[44px] rounded-[2px] border transition-colors duration-150 focus:bg-white focus:outline-none focus:border-[#FF4D00]';
 
   const servicesSummaryText =
     selectedServices.length === 0
       ? 'Select services'
       : selectedServices.length === 1
         ? selectedServices[0]
-        : `${selectedServices.length} selected · ${selectedServices.join(', ')}`;
+        : selectedServices.join(', ');
 
   if (submitted) {
     return (
       <div
         id="enquiry-form"
-        className="scroll-mt-20 w-full bg-white/85 backdrop-blur-sm border border-black/[0.09] rounded-[2px] p-6 sm:p-8 flex flex-col justify-between min-h-[440px]"
+        className="scroll-mt-20 w-full bg-white/90 backdrop-blur-sm border border-black/[0.09] rounded-[2px] p-6 sm:p-8 flex flex-col justify-between min-h-[460px] shadow-[0_12px_36px_rgba(15,15,15,0.04)]"
       >
         <div>
           <div className="inline-flex items-center gap-2 text-[#D43B00] text-[12px] font-mono tracking-[0.06em] mb-4">
@@ -490,27 +475,30 @@ export function EnquiryForm({
   return (
     <div
       id="enquiry-form"
-      className="scroll-mt-20 w-full bg-white/85 backdrop-blur-sm border border-black/[0.09] rounded-[2px] p-4 sm:p-6"
+      className="scroll-mt-20 w-full bg-white/90 backdrop-blur-sm border border-black/[0.09] rounded-[2px] p-5 sm:p-7 lg:p-8 shadow-[0_12px_36px_rgba(15,15,15,0.04)]"
     >
-      <div className="mb-3.5">
-        <h2 className="font-display text-[21px] sm:text-[23px] font-black tracking-[-0.03em] text-[#0F0F0F] leading-[1.08]">
+      <div className="mb-5 sm:mb-6 pb-4 border-b border-black/[0.07]">
+        <h2 className="font-display text-[22px] sm:text-[25px] font-black tracking-[-0.03em] text-[#0F0F0F] leading-[1.1]">
           Let&apos;s Talk About Your Project
         </h2>
+        <p className="mt-1.5 text-[13.5px] sm:text-[14px] text-[#525252] leading-relaxed">
+          Tell us a bit about your business and goals — we&apos;ll prepare a tailored plan.
+        </p>
       </div>
 
       {errors.general && (
         <div
           role="alert"
-          className="mb-3 flex items-start gap-2 p-2.5 rounded-[2px] bg-red-50 border border-red-200 text-[12.5px] text-red-800"
+          className="mb-5 flex items-start gap-2.5 p-3 rounded-[2px] bg-red-50 border border-red-200 text-[13px] text-red-800"
         >
           <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" aria-hidden="true" />
           <span>{errors.general}</span>
         </div>
       )}
 
-      <form onSubmit={handleSubmit} noValidate className="space-y-3">
+      <form onSubmit={handleSubmit} noValidate className="space-y-4 sm:space-y-5">
         {/* Row 1: Full Name + Email Address */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label htmlFor="enquiry-full-name" className={labelBaseClass}>
               Full Name <span className="text-[#FF4D00]">*</span>
@@ -534,7 +522,7 @@ export function EnquiryForm({
             {errors.fullName && (
               <p
                 id="error-full-name"
-                className="mt-1 flex items-center gap-1 text-[11.5px] text-red-700"
+                className="mt-1.5 flex items-center gap-1 text-[11.5px] text-red-700"
               >
                 <AlertCircle className="w-3 h-3 shrink-0" aria-hidden="true" />
                 <span>{errors.fullName}</span>
@@ -564,7 +552,7 @@ export function EnquiryForm({
             {errors.email && (
               <p
                 id="error-email"
-                className="mt-1 flex items-center gap-1 text-[11.5px] text-red-700"
+                className="mt-1.5 flex items-center gap-1 text-[11.5px] text-red-700"
               >
                 <AlertCircle className="w-3 h-3 shrink-0" aria-hidden="true" />
                 <span>{errors.email}</span>
@@ -574,7 +562,7 @@ export function EnquiryForm({
         </div>
 
         {/* Row 2: Phone Number + Company / Brand */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label htmlFor="enquiry-phone" className={labelBaseClass}>
               Phone Number <span className="text-[#FF4D00]">*</span>
@@ -597,7 +585,7 @@ export function EnquiryForm({
             {errors.phone && (
               <p
                 id="error-phone"
-                className="mt-1 flex items-center gap-1 text-[11.5px] text-red-700"
+                className="mt-1.5 flex items-center gap-1 text-[11.5px] text-red-700"
               >
                 <AlertCircle className="w-3 h-3 shrink-0" aria-hidden="true" />
                 <span>{errors.phone}</span>
@@ -623,601 +611,597 @@ export function EnquiryForm({
           </div>
         </div>
 
-        {/* Row 3: Business Industry (Single-Select Dropdown) + Required Services (Multi-Select Dropdown) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start pt-0.5">
-          {/* 1. Business Industry */}
-          <div ref={industryContainerRef} className="relative">
-            <label
-              id="enquiry-industry-label"
-              htmlFor="enquiry-industry-trigger"
-              className={questionLabelClass}
-            >
-              <span>
-                What type of business do you operate?{' '}
-                <span className="text-[#FF4D00]">*</span>
-              </span>
-            </label>
-            <button
-              ref={industryTriggerRef}
-              id="enquiry-industry-trigger"
-              type="button"
-              role="combobox"
-              aria-labelledby="enquiry-industry-label"
-              aria-controls="enquiry-industry-listbox"
-              aria-expanded={openDropdown === 'industry'}
-              aria-haspopup="listbox"
-              aria-invalid={Boolean(errors.businessIndustry)}
-              aria-describedby={
-                errors.businessIndustry ? 'error-business-industry' : undefined
-              }
-              onClick={() =>
-                toggleDropdown('industry', BUSINESS_INDUSTRY_OPTIONS, businessIndustry)
-              }
-              onKeyDown={(e) =>
-                handleDropdownKeyDown(
-                  e,
-                  'industry',
-                  BUSINESS_INDUSTRY_OPTIONS,
-                  businessIndustry,
-                  handleIndustrySelect
-                )
-              }
-              className={`${inputBaseClass} flex items-center justify-between gap-2 text-left cursor-pointer ${
-                openDropdown === 'industry'
-                  ? 'bg-white border-[#FF4D00]'
-                  : errors.businessIndustry
-                    ? 'border-red-500 bg-red-50/40'
-                    : 'border-[#D4D6DC] hover:border-black/25'
-              }`}
-            >
-              <span
-                className={`truncate text-[13.5px] ${
-                  businessIndustry ? 'text-[#0F0F0F] font-medium' : 'text-[#6B7280]'
-                }`}
+        {/* Project Questions Section: 2-2 Grid with aligned labels & generous breathing room */}
+        <div className="space-y-4 sm:space-y-5">
+          {/* Row 3: Question 1 & Question 2 */}
+          <div
+            className={`grid grid-cols-1 sm:grid-cols-2 gap-4 items-start relative ${
+              openDropdown === 'industry' || openDropdown === 'services' ? 'z-40' : 'z-20'
+            }`}
+          >
+            {/* 1. What type of business do you operate? */}
+            <div ref={industryContainerRef} className="relative">
+              <label
+                id="enquiry-industry-label"
+                htmlFor="enquiry-industry-trigger"
+                className="block text-[12.5px] font-semibold text-[#0F0F0F] leading-[1.35] sm:min-h-[2.25rem] sm:flex sm:items-end mb-2"
               >
-                {businessIndustry || 'Select business industry'}
-              </span>
-              <ChevronDown
-                className={`w-4 h-4 text-[#0F0F0F] shrink-0 transition-transform duration-150 ${
-                  openDropdown === 'industry' ? 'rotate-180 text-[#FF4D00]' : ''
-                }`}
-                aria-hidden="true"
-              />
-            </button>
-
-            <AnimatePresence>
-              {openDropdown === 'industry' && (
-                <motion.ul
-                  id="enquiry-industry-listbox"
-                  role="listbox"
+                <span>
+                  1. What type of business do you operate?{' '}
+                  <span className="text-[#FF4D00]">*</span>
+                </span>
+              </label>
+              <div className="relative">
+                <button
+                  ref={industryTriggerRef}
+                  id="enquiry-industry-trigger"
+                  type="button"
+                  role="combobox"
                   aria-labelledby="enquiry-industry-label"
-                  initial={{ opacity: 0, y: -4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.14, ease: [0.16, 1, 0.3, 1] }}
-                  className="absolute z-30 left-0 right-0 mt-1 bg-white border border-black/[0.15] rounded-[2px] shadow-[0_14px_34px_rgba(15,15,15,0.12)] max-h-[240px] overflow-y-auto divide-y divide-black/[0.06]"
-                >
-                  {BUSINESS_INDUSTRY_OPTIONS.map((industry, idx) => {
-                    const isSelected = businessIndustry === industry;
-                    const isHighlighted = highlightedIndex === idx;
-
-                    return (
-                      <li
-                        key={industry}
-                        role="option"
-                        aria-selected={isSelected}
-                        onMouseEnter={() => setHighlightedIndex(idx)}
-                        onClick={() => handleIndustrySelect(industry)}
-                        className={`px-3.5 py-2 min-h-[38px] flex items-center justify-between gap-2 cursor-pointer transition-colors duration-100 select-none ${
-                          isSelected
-                            ? 'bg-[#FF4D00] text-[#0F0F0F] font-semibold'
-                            : isHighlighted
-                              ? 'bg-[#FF4D00]/[0.09] text-[#0F0F0F]'
-                              : 'bg-white text-[#1A1A1A]'
-                        }`}
-                      >
-                        <span className="text-[13px] leading-snug min-w-0">
-                          {industry}
-                        </span>
-                        {isSelected && (
-                          <Check
-                            className="w-3.5 h-3.5 text-[#0F0F0F] shrink-0"
-                            aria-hidden="true"
-                          />
-                        )}
-                      </li>
-                    );
-                  })}
-                </motion.ul>
-              )}
-            </AnimatePresence>
-
-            <AnimatePresence initial={false}>
-              {businessIndustry === 'Other' && (
-                <motion.div
-                  initial={{ opacity: 0, y: -4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.14, ease: [0.16, 1, 0.3, 1] }}
-                  className="mt-2"
-                >
-                  <label htmlFor="enquiry-other-industry" className="sr-only">
-                    Specify your business type
-                  </label>
-                  <input
-                    id="enquiry-other-industry"
-                    name="otherIndustry"
-                    type="text"
-                    maxLength={100}
-                    placeholder="Specify business type..."
-                    value={values.otherIndustry}
-                    onChange={(e) => handleFieldChange('otherIndustry', e.target.value)}
-                    aria-required="true"
-                    aria-invalid={Boolean(errors.otherIndustry)}
-                    aria-describedby={
-                      errors.otherIndustry ? 'error-other-industry' : undefined
-                    }
-                    className={`${inputBaseClass} text-[13px] min-h-[38px] py-1.5 ${
-                      errors.otherIndustry
+                  aria-controls="enquiry-industry-listbox"
+                  aria-expanded={openDropdown === 'industry'}
+                  aria-haspopup="listbox"
+                  aria-invalid={Boolean(errors.businessIndustry)}
+                  aria-describedby={
+                    errors.businessIndustry ? 'error-business-industry' : undefined
+                  }
+                  onClick={() =>
+                    toggleDropdown('industry', BUSINESS_INDUSTRY_OPTIONS, businessIndustry)
+                  }
+                  onKeyDown={(e) =>
+                    handleDropdownKeyDown(
+                      e,
+                      'industry',
+                      BUSINESS_INDUSTRY_OPTIONS,
+                      businessIndustry,
+                      handleIndustrySelect
+                    )
+                  }
+                  className={`${inputBaseClass} flex items-center justify-between gap-2 text-left cursor-pointer ${
+                    openDropdown === 'industry'
+                      ? 'bg-white border-[#FF4D00]'
+                      : errors.businessIndustry
                         ? 'border-red-500 bg-red-50/40'
-                        : 'border-[#D4D6DC]'
-                    }`}
-                  />
-                  {errors.otherIndustry && (
-                    <p
-                      id="error-other-industry"
-                      className="mt-1 flex items-center gap-1 text-[11.5px] text-red-700"
-                    >
-                      <AlertCircle className="w-3 h-3 shrink-0" aria-hidden="true" />
-                      <span>{errors.otherIndustry}</span>
-                    </p>
-                  )}
-                </motion.div>
-              )}
-            </AnimatePresence>
-
-            {errors.businessIndustry && (
-              <p
-                id="error-business-industry"
-                className="mt-1 flex items-center gap-1 text-[11.5px] text-red-700"
-              >
-                <AlertCircle className="w-3 h-3 shrink-0" aria-hidden="true" />
-                <span>{errors.businessIndustry}</span>
-              </p>
-            )}
-          </div>
-
-          {/* 2. Required Services (Multi-Select Dropdown) */}
-          <div ref={servicesContainerRef} className="relative">
-            <label
-              id="enquiry-services-label"
-              htmlFor="enquiry-services-trigger"
-              className={questionLabelClass}
-            >
-              <span>
-                Which services are you looking for?{' '}
-                <span className="text-[#FF4D00]">*</span>
-              </span>
-            </label>
-            <button
-              ref={servicesTriggerRef}
-              id="enquiry-services-trigger"
-              type="button"
-              role="combobox"
-              aria-labelledby="enquiry-services-label"
-              aria-controls="enquiry-services-listbox"
-              aria-expanded={openDropdown === 'services'}
-              aria-haspopup="listbox"
-              aria-invalid={Boolean(errors.services)}
-              aria-describedby={errors.services ? 'error-services' : undefined}
-              onClick={() =>
-                toggleDropdown('services', SERVICE_OPTIONS, selectedServices)
-              }
-              onKeyDown={(e) =>
-                handleDropdownKeyDown(
-                  e,
-                  'services',
-                  SERVICE_OPTIONS,
-                  selectedServices,
-                  (option) => handleServiceToggle(option as ServiceOption)
-                )
-              }
-              className={`${inputBaseClass} flex items-center justify-between gap-2 text-left cursor-pointer ${
-                openDropdown === 'services'
-                  ? 'bg-white border-[#FF4D00]'
-                  : errors.services
-                    ? 'border-red-500 bg-red-50/40'
-                    : 'border-[#D4D6DC] hover:border-black/25'
-              }`}
-            >
-              <span
-                className={`truncate text-[13.5px] ${
-                  selectedServices.length > 0
-                    ? 'text-[#0F0F0F] font-medium'
-                    : 'text-[#6B7280]'
-                }`}
-              >
-                {servicesSummaryText}
-              </span>
-              <ChevronDown
-                className={`w-4 h-4 text-[#0F0F0F] shrink-0 transition-transform duration-150 ${
-                  openDropdown === 'services' ? 'rotate-180 text-[#FF4D00]' : ''
-                }`}
-                aria-hidden="true"
-              />
-            </button>
-
-            <AnimatePresence>
-              {openDropdown === 'services' && (
-                <motion.div
-                  initial={{ opacity: 0, y: -4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.14, ease: [0.16, 1, 0.3, 1] }}
-                  className="absolute z-30 left-0 right-0 mt-1 bg-white border border-black/[0.15] rounded-[2px] shadow-[0_14px_34px_rgba(15,15,15,0.12)] overflow-hidden"
+                        : 'border-[#D4D6DC] hover:border-black/25'
+                  }`}
                 >
-                  <ul
-                    id="enquiry-services-listbox"
-                    role="listbox"
-                    aria-multiselectable="true"
-                    aria-labelledby="enquiry-services-label"
-                    className="max-h-[228px] overflow-y-auto divide-y divide-black/[0.06]"
+                  <span
+                    className={`truncate text-[13.5px] ${
+                      businessIndustry ? 'text-[#0F0F0F] font-medium' : 'text-[#6B7280]'
+                    }`}
                   >
-                    {SERVICE_OPTIONS.map((service, idx) => {
-                      const isSelected = selectedServices.includes(service);
-                      const isHighlighted = highlightedIndex === idx;
+                    {businessIndustry || 'Select business industry'}
+                  </span>
+                  <ChevronDown
+                    className={`w-4 h-4 text-[#0F0F0F] shrink-0 transition-transform duration-150 ${
+                      openDropdown === 'industry' ? 'rotate-180 text-[#FF4D00]' : ''
+                    }`}
+                    aria-hidden="true"
+                  />
+                </button>
 
-                      return (
-                        <li
-                          key={service}
-                          role="option"
-                          aria-selected={isSelected}
-                          onMouseEnter={() => setHighlightedIndex(idx)}
-                          onClick={() => handleServiceToggle(service)}
-                          className={`px-3.5 py-2 min-h-[38px] flex items-center gap-2.5 cursor-pointer transition-colors duration-100 select-none ${
-                            isSelected
-                              ? 'bg-[#FF4D00]/[0.09] text-[#0F0F0F] font-medium'
-                              : isHighlighted
-                                ? 'bg-black/[0.04] text-[#0F0F0F]'
-                                : 'bg-white text-[#1A1A1A]'
-                          }`}
-                        >
-                          <span
-                            aria-hidden="true"
-                            className={`w-4 h-4 rounded-[2px] border flex items-center justify-center shrink-0 transition-colors ${
+                <AnimatePresence>
+                  {openDropdown === 'industry' && (
+                    <motion.ul
+                      id="enquiry-industry-listbox"
+                      role="listbox"
+                      aria-labelledby="enquiry-industry-label"
+                      initial={{ opacity: 0, y: -4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={{ duration: 0.14, ease: [0.16, 1, 0.3, 1] }}
+                      className="absolute z-50 left-0 right-0 mt-1.5 bg-white border border-black/[0.15] rounded-[2px] shadow-[0_16px_36px_rgba(15,15,15,0.16)] max-h-[240px] overflow-y-auto divide-y divide-black/[0.06]"
+                    >
+                      {BUSINESS_INDUSTRY_OPTIONS.map((industry, idx) => {
+                        const isSelected = businessIndustry === industry;
+                        const isHighlighted = highlightedIndex === idx;
+
+                        return (
+                          <li
+                            key={industry}
+                            role="option"
+                            aria-selected={isSelected}
+                            onMouseEnter={() => setHighlightedIndex(idx)}
+                            onClick={() => handleIndustrySelect(industry)}
+                            className={`px-3.5 py-2.5 min-h-[40px] flex items-center justify-between gap-2 cursor-pointer transition-colors duration-100 select-none ${
                               isSelected
-                                ? 'bg-[#FF4D00] border-[#FF4D00] text-[#0F0F0F]'
-                                : 'bg-white border-[#9CA3AF]'
+                                ? 'bg-[#FF4D00] text-[#0F0F0F] font-semibold'
+                                : isHighlighted
+                                  ? 'bg-[#FF4D00]/[0.09] text-[#0F0F0F]'
+                                  : 'bg-white text-[#1A1A1A]'
                             }`}
                           >
-                            {isSelected && <Check className="w-3 h-3 stroke-[2.5]" />}
-                          </span>
-                          <span className="text-[13px] leading-snug min-w-0">
-                            {service}
-                          </span>
-                        </li>
-                      );
-                    })}
-                  </ul>
+                            <span className="text-[13px] leading-snug min-w-0">
+                              {industry}
+                            </span>
+                            {isSelected && (
+                              <Check
+                                className="w-3.5 h-3.5 text-[#0F0F0F] shrink-0"
+                                aria-hidden="true"
+                              />
+                            )}
+                          </li>
+                        );
+                      })}
+                    </motion.ul>
+                  )}
+                </AnimatePresence>
+              </div>
 
-                  <div className="px-3.5 py-1.5 bg-[#FAFAFA] border-t border-black/[0.08] flex items-center justify-between gap-2">
-                    <span className="font-mono text-[11px] text-[#6B7280] tabular-nums">
-                      {selectedServices.length} selected
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setOpenDropdown(null);
-                        servicesTriggerRef.current?.focus();
-                      }}
-                      className="font-mono text-[11px] font-semibold text-[#D43B00] hover:text-[#0F0F0F] transition-colors cursor-pointer"
+              <AnimatePresence initial={false}>
+                {businessIndustry === 'Other' && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -4 }}
+                    transition={{ duration: 0.14, ease: [0.16, 1, 0.3, 1] }}
+                    className="mt-2.5"
+                  >
+                    <label htmlFor="enquiry-other-industry" className="sr-only">
+                      Specify your business type
+                    </label>
+                    <input
+                      id="enquiry-other-industry"
+                      name="otherIndustry"
+                      type="text"
+                      maxLength={100}
+                      placeholder="Specify business type..."
+                      value={values.otherIndustry}
+                      onChange={(e) => handleFieldChange('otherIndustry', e.target.value)}
+                      aria-required="true"
+                      aria-invalid={Boolean(errors.otherIndustry)}
+                      aria-describedby={
+                        errors.otherIndustry ? 'error-other-industry' : undefined
+                      }
+                      className={`${inputBaseClass} text-[13px] min-h-[40px] py-2 ${
+                        errors.otherIndustry
+                          ? 'border-red-500 bg-red-50/40'
+                          : 'border-[#D4D6DC]'
+                      }`}
+                    />
+                    {errors.otherIndustry && (
+                      <p
+                        id="error-other-industry"
+                        className="mt-1.5 flex items-center gap-1 text-[11.5px] text-red-700"
+                      >
+                        <AlertCircle className="w-3 h-3 shrink-0" aria-hidden="true" />
+                        <span>{errors.otherIndustry}</span>
+                      </p>
+                    )}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              {errors.businessIndustry && (
+                <p
+                  id="error-business-industry"
+                  className="mt-1.5 flex items-center gap-1 text-[11.5px] text-red-700"
+                >
+                  <AlertCircle className="w-3 h-3 shrink-0" aria-hidden="true" />
+                  <span>{errors.businessIndustry}</span>
+                </p>
+              )}
+            </div>
+
+            {/* 2. Which services are you looking for? */}
+            <div ref={servicesContainerRef} className="relative">
+              <label
+                id="enquiry-services-label"
+                htmlFor="enquiry-services-trigger"
+                className="block text-[12.5px] font-semibold text-[#0F0F0F] leading-[1.35] sm:min-h-[2.25rem] sm:flex sm:items-end mb-2"
+              >
+                <span>
+                  2. Which services are you looking for?{' '}
+                  <span className="text-[#FF4D00]">*</span>
+                </span>
+              </label>
+              <div className="relative">
+                <button
+                  ref={servicesTriggerRef}
+                  id="enquiry-services-trigger"
+                  type="button"
+                  role="combobox"
+                  aria-labelledby="enquiry-services-label"
+                  aria-controls="enquiry-services-listbox"
+                  aria-expanded={openDropdown === 'services'}
+                  aria-haspopup="listbox"
+                  aria-invalid={Boolean(errors.services)}
+                  aria-describedby={errors.services ? 'error-services' : undefined}
+                  onClick={() =>
+                    toggleDropdown('services', SERVICE_OPTIONS, selectedServices)
+                  }
+                  onKeyDown={(e) =>
+                    handleDropdownKeyDown(
+                      e,
+                      'services',
+                      SERVICE_OPTIONS,
+                      selectedServices,
+                      (option) => handleServiceToggle(option as ServiceOption)
+                    )
+                  }
+                  className={`${inputBaseClass} flex items-center justify-between gap-2 text-left cursor-pointer ${
+                    openDropdown === 'services'
+                      ? 'bg-white border-[#FF4D00]'
+                      : errors.services
+                        ? 'border-red-500 bg-red-50/40'
+                        : 'border-[#D4D6DC] hover:border-black/25'
+                  }`}
+                >
+                  <span className="flex items-center gap-1.5 min-w-0 truncate">
+                    <span
+                      className={`truncate text-[13.5px] ${
+                        selectedServices.length > 0
+                          ? 'text-[#0F0F0F] font-medium'
+                          : 'text-[#6B7280]'
+                      }`}
                     >
-                      Done
-                    </button>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
+                      {servicesSummaryText}
+                    </span>
+                    {selectedServices.length > 1 && (
+                      <span className="shrink-0 font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[#FF4D00] text-[#0F0F0F] leading-none">
+                        {selectedServices.length}
+                      </span>
+                    )}
+                  </span>
+                  <ChevronDown
+                    className={`w-4 h-4 text-[#0F0F0F] shrink-0 transition-transform duration-150 ${
+                      openDropdown === 'services' ? 'rotate-180 text-[#FF4D00]' : ''
+                    }`}
+                    aria-hidden="true"
+                  />
+                </button>
 
-            {errors.services && (
-              <p
-                id="error-services"
-                className="mt-1 flex items-center gap-1 text-[11.5px] text-red-700"
-              >
-                <AlertCircle className="w-3 h-3 shrink-0" aria-hidden="true" />
-                <span>{errors.services}</span>
-              </p>
-            )}
-          </div>
-        </div>
-
-        {/* Row 4: Monthly Marketing Budget (Single-Select Dropdown) + Starting Timeline (Single-Select Dropdown) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
-          {/* 3. Monthly Marketing Budget */}
-          <div ref={budgetContainerRef} className="relative">
-            <label
-              id="enquiry-budget-label"
-              htmlFor="enquiry-budget-trigger"
-              className={questionLabelClass}
-            >
-              <span>
-                What is your approximate monthly marketing budget?{' '}
-                <span className="text-[#FF4D00]">*</span>
-              </span>
-            </label>
-            <button
-              ref={budgetTriggerRef}
-              id="enquiry-budget-trigger"
-              type="button"
-              role="combobox"
-              aria-labelledby="enquiry-budget-label"
-              aria-controls="enquiry-budget-listbox"
-              aria-expanded={openDropdown === 'budget'}
-              aria-haspopup="listbox"
-              aria-invalid={Boolean(errors.monthlyBudget)}
-              aria-describedby={
-                errors.monthlyBudget ? 'error-monthly-budget' : undefined
-              }
-              onClick={() =>
-                toggleDropdown('budget', MONTHLY_BUDGET_OPTIONS, monthlyBudget)
-              }
-              onKeyDown={(e) =>
-                handleDropdownKeyDown(
-                  e,
-                  'budget',
-                  MONTHLY_BUDGET_OPTIONS,
-                  monthlyBudget,
-                  handleBudgetSelect
-                )
-              }
-              className={`${inputBaseClass} flex items-center justify-between gap-2 text-left cursor-pointer ${
-                openDropdown === 'budget'
-                  ? 'bg-white border-[#FF4D00]'
-                  : errors.monthlyBudget
-                    ? 'border-red-500 bg-red-50/40'
-                    : 'border-[#D4D6DC] hover:border-black/25'
-              }`}
-            >
-              <span
-                className={`truncate ${
-                  monthlyBudget
-                    ? 'text-[#0F0F0F] font-medium font-mono text-[13px] tabular-nums'
-                    : 'text-[#6B7280] text-[13.5px]'
-                }`}
-              >
-                {monthlyBudget || 'Select monthly budget'}
-              </span>
-              <ChevronDown
-                className={`w-4 h-4 text-[#0F0F0F] shrink-0 transition-transform duration-150 ${
-                  openDropdown === 'budget' ? 'rotate-180 text-[#FF4D00]' : ''
-                }`}
-                aria-hidden="true"
-              />
-            </button>
-
-            <AnimatePresence>
-              {openDropdown === 'budget' && (
-                <motion.ul
-                  id="enquiry-budget-listbox"
-                  role="listbox"
-                  aria-labelledby="enquiry-budget-label"
-                  initial={{ opacity: 0, y: -4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.14, ease: [0.16, 1, 0.3, 1] }}
-                  className="absolute z-30 left-0 right-0 mt-1 bg-white border border-black/[0.15] rounded-[2px] shadow-[0_14px_34px_rgba(15,15,15,0.12)] max-h-[220px] overflow-y-auto divide-y divide-black/[0.06]"
-                >
-                  {MONTHLY_BUDGET_OPTIONS.map((budget, idx) => {
-                    const isSelected = monthlyBudget === budget;
-                    const isHighlighted = highlightedIndex === idx;
-
-                    return (
-                      <li
-                        key={budget}
-                        role="option"
-                        aria-selected={isSelected}
-                        onMouseEnter={() => setHighlightedIndex(idx)}
-                        onClick={() => handleBudgetSelect(budget)}
-                        className={`px-3.5 py-2 min-h-[38px] flex items-center justify-between gap-2 cursor-pointer transition-colors duration-100 select-none ${
-                          isSelected
-                            ? 'bg-[#FF4D00] text-[#0F0F0F] font-semibold'
-                            : isHighlighted
-                              ? 'bg-[#FF4D00]/[0.09] text-[#0F0F0F]'
-                              : 'bg-white text-[#1A1A1A]'
-                        }`}
+                <AnimatePresence>
+                  {openDropdown === 'services' && (
+                    <motion.div
+                      initial={{ opacity: 0, y: -4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={{ duration: 0.14, ease: [0.16, 1, 0.3, 1] }}
+                      className="absolute z-50 left-0 right-0 mt-1.5 bg-white border border-black/[0.15] rounded-[2px] shadow-[0_16px_36px_rgba(15,15,15,0.16)] overflow-hidden"
+                    >
+                      <ul
+                        id="enquiry-services-listbox"
+                        role="listbox"
+                        aria-multiselectable="true"
+                        aria-labelledby="enquiry-services-label"
+                        className="max-h-[240px] overflow-y-auto divide-y divide-black/[0.06]"
                       >
-                        <span className="font-mono text-[12.5px] tabular-nums min-w-0">
-                          {budget}
+                        {SERVICE_OPTIONS.map((service, idx) => {
+                          const isSelected = selectedServices.includes(service);
+                          const isHighlighted = highlightedIndex === idx;
+
+                          return (
+                            <li
+                              key={service}
+                              role="option"
+                              aria-selected={isSelected}
+                              onMouseEnter={() => setHighlightedIndex(idx)}
+                              onClick={() => handleServiceToggle(service)}
+                              className={`px-3.5 py-2.5 min-h-[40px] flex items-center gap-2.5 cursor-pointer transition-colors duration-100 select-none ${
+                                isSelected
+                                  ? 'bg-[#FF4D00]/[0.09] text-[#0F0F0F] font-medium'
+                                  : isHighlighted
+                                    ? 'bg-black/[0.04] text-[#0F0F0F]'
+                                    : 'bg-white text-[#1A1A1A]'
+                              }`}
+                            >
+                              <span
+                                aria-hidden="true"
+                                className={`w-4 h-4 rounded-[2px] border flex items-center justify-center shrink-0 transition-colors ${
+                                  isSelected
+                                    ? 'bg-[#FF4D00] border-[#FF4D00] text-[#0F0F0F]'
+                                    : 'bg-white border-[#9CA3AF]'
+                                }`}
+                              >
+                                {isSelected && <Check className="w-3 h-3 stroke-[2.5]" />}
+                              </span>
+                              <span className="text-[13px] leading-snug min-w-0">
+                                {service}
+                              </span>
+                            </li>
+                          );
+                        })}
+                      </ul>
+
+                      <div className="px-3.5 py-2 bg-[#FAFAFA] border-t border-black/[0.08] flex items-center justify-between gap-2">
+                        <span className="font-mono text-[11px] text-[#6B7280] tabular-nums">
+                          {selectedServices.length} selected
                         </span>
-                        {isSelected && (
-                          <Check
-                            className="w-3.5 h-3.5 text-[#0F0F0F] shrink-0"
-                            aria-hidden="true"
-                          />
-                        )}
-                      </li>
-                    );
-                  })}
-                </motion.ul>
-              )}
-            </AnimatePresence>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setOpenDropdown(null);
+                            servicesTriggerRef.current?.focus();
+                          }}
+                          className="font-mono text-[11px] font-semibold text-[#D43B00] hover:text-[#0F0F0F] transition-colors cursor-pointer"
+                        >
+                          Done
+                        </button>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
 
-            {errors.monthlyBudget && (
-              <p
-                id="error-monthly-budget"
-                className="mt-1 flex items-center gap-1 text-[11.5px] text-red-700"
-              >
-                <AlertCircle className="w-3 h-3 shrink-0" aria-hidden="true" />
-                <span>{errors.monthlyBudget}</span>
-              </p>
-            )}
-          </div>
-
-          {/* 4. Starting Timeline */}
-          <div ref={timelineContainerRef} className="relative">
-            <label
-              id="enquiry-timeline-label"
-              htmlFor="enquiry-timeline-trigger"
-              className={questionLabelClass}
-            >
-              <span>
-                When are you planning to start?{' '}
-                <span className="text-[#FF4D00]">*</span>
-              </span>
-            </label>
-            <button
-              ref={timelineTriggerRef}
-              id="enquiry-timeline-trigger"
-              type="button"
-              role="combobox"
-              aria-labelledby="enquiry-timeline-label"
-              aria-controls="enquiry-timeline-listbox"
-              aria-expanded={openDropdown === 'timeline'}
-              aria-haspopup="listbox"
-              aria-invalid={Boolean(errors.startingTimeline)}
-              aria-describedby={
-                errors.startingTimeline ? 'error-starting-timeline' : undefined
-              }
-              onClick={() =>
-                toggleDropdown('timeline', STARTING_TIMELINE_OPTIONS, startingTimeline)
-              }
-              onKeyDown={(e) =>
-                handleDropdownKeyDown(
-                  e,
-                  'timeline',
-                  STARTING_TIMELINE_OPTIONS,
-                  startingTimeline,
-                  handleTimelineSelect
-                )
-              }
-              className={`${inputBaseClass} flex items-center justify-between gap-2 text-left cursor-pointer ${
-                openDropdown === 'timeline'
-                  ? 'bg-white border-[#FF4D00]'
-                  : errors.startingTimeline
-                    ? 'border-red-500 bg-red-50/40'
-                    : 'border-[#D4D6DC] hover:border-black/25'
-              }`}
-            >
-              <span
-                className={`truncate text-[13.5px] ${
-                  startingTimeline ? 'text-[#0F0F0F] font-medium' : 'text-[#6B7280]'
-                }`}
-              >
-                {startingTimeline || 'Select timeline'}
-              </span>
-              <ChevronDown
-                className={`w-4 h-4 text-[#0F0F0F] shrink-0 transition-transform duration-150 ${
-                  openDropdown === 'timeline' ? 'rotate-180 text-[#FF4D00]' : ''
-                }`}
-                aria-hidden="true"
-              />
-            </button>
-
-            <AnimatePresence>
-              {openDropdown === 'timeline' && (
-                <motion.ul
-                  id="enquiry-timeline-listbox"
-                  role="listbox"
-                  aria-labelledby="enquiry-timeline-label"
-                  initial={{ opacity: 0, y: -4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.14, ease: [0.16, 1, 0.3, 1] }}
-                  className="absolute z-30 left-0 right-0 mt-1 bg-white border border-black/[0.15] rounded-[2px] shadow-[0_14px_34px_rgba(15,15,15,0.12)] max-h-[200px] overflow-y-auto divide-y divide-black/[0.06]"
+              {errors.services && (
+                <p
+                  id="error-services"
+                  className="mt-1.5 flex items-center gap-1 text-[11.5px] text-red-700"
                 >
-                  {STARTING_TIMELINE_OPTIONS.map((timeline, idx) => {
-                    const isSelected = startingTimeline === timeline;
-                    const isHighlighted = highlightedIndex === idx;
-
-                    return (
-                      <li
-                        key={timeline}
-                        role="option"
-                        aria-selected={isSelected}
-                        onMouseEnter={() => setHighlightedIndex(idx)}
-                        onClick={() => handleTimelineSelect(timeline)}
-                        className={`px-3.5 py-2 min-h-[38px] flex items-center justify-between gap-2 cursor-pointer transition-colors duration-100 select-none ${
-                          isSelected
-                            ? 'bg-[#FF4D00] text-[#0F0F0F] font-semibold'
-                            : isHighlighted
-                              ? 'bg-[#FF4D00]/[0.09] text-[#0F0F0F]'
-                              : 'bg-white text-[#1A1A1A]'
-                        }`}
-                      >
-                        <span className="text-[13px] leading-snug min-w-0">
-                          {timeline}
-                        </span>
-                        {isSelected && (
-                          <Check
-                            className="w-3.5 h-3.5 text-[#0F0F0F] shrink-0"
-                            aria-hidden="true"
-                          />
-                        )}
-                      </li>
-                    );
-                  })}
-                </motion.ul>
+                  <AlertCircle className="w-3 h-3 shrink-0" aria-hidden="true" />
+                  <span>{errors.services}</span>
+                </p>
               )}
-            </AnimatePresence>
-
-            {errors.startingTimeline && (
-              <p
-                id="error-starting-timeline"
-                className="mt-1 flex items-center gap-1 text-[11.5px] text-red-700"
-              >
-                <AlertCircle className="w-3 h-3 shrink-0" aria-hidden="true" />
-                <span>{errors.startingTimeline}</span>
-              </p>
-            )}
+            </div>
           </div>
-        </div>
 
-        {/* Row 5: Project Details (compact textarea) */}
-        <div>
-          <label htmlFor="enquiry-details" className={labelBaseClass}>
-            Project Details <span className="text-[#FF4D00]">*</span>
-          </label>
-          <textarea
-            id="enquiry-details"
-            name="details"
-            rows={2}
-            maxLength={2000}
-            placeholder="Tell us about your project..."
-            value={values.details}
-            onChange={(e) => handleFieldChange('details', e.target.value)}
-            aria-invalid={Boolean(errors.details)}
-            aria-describedby={errors.details ? 'error-details' : undefined}
-            className={`${inputBaseClass} resize-y leading-relaxed ${
-              errors.details ? 'border-red-500 bg-red-50/40' : 'border-[#D4D6DC]'
+          {/* Row 4: Question 3 & Question 4 (Drop-up layout so menus never clip below section) */}
+          <div
+            className={`grid grid-cols-1 sm:grid-cols-2 gap-4 items-start relative ${
+              openDropdown === 'budget' || openDropdown === 'timeline' ? 'z-40' : 'z-10'
             }`}
-          />
-          {errors.details && (
-            <p
-              id="error-details"
-              className="mt-1 flex items-center gap-1 text-[11.5px] text-red-700"
-            >
-              <AlertCircle className="w-3 h-3 shrink-0" aria-hidden="true" />
-              <span>{errors.details}</span>
-            </p>
-          )}
+          >
+            {/* 3. What is your approximate monthly marketing budget? */}
+            <div ref={budgetContainerRef} className="relative">
+              <label
+                id="enquiry-budget-label"
+                htmlFor="enquiry-budget-trigger"
+                className="block text-[12.5px] font-semibold text-[#0F0F0F] leading-[1.35] sm:min-h-[2.25rem] sm:flex sm:items-end mb-2"
+              >
+                <span>
+                  3. What is your approximate monthly marketing budget?{' '}
+                  <span className="text-[#FF4D00]">*</span>
+                </span>
+              </label>
+              <div className="relative">
+                <button
+                  ref={budgetTriggerRef}
+                  id="enquiry-budget-trigger"
+                  type="button"
+                  role="combobox"
+                  aria-labelledby="enquiry-budget-label"
+                  aria-controls="enquiry-budget-listbox"
+                  aria-expanded={openDropdown === 'budget'}
+                  aria-haspopup="listbox"
+                  aria-invalid={Boolean(errors.monthlyBudget)}
+                  aria-describedby={
+                    errors.monthlyBudget ? 'error-monthly-budget' : undefined
+                  }
+                  onClick={() =>
+                    toggleDropdown('budget', MONTHLY_BUDGET_OPTIONS, monthlyBudget)
+                  }
+                  onKeyDown={(e) =>
+                    handleDropdownKeyDown(
+                      e,
+                      'budget',
+                      MONTHLY_BUDGET_OPTIONS,
+                      monthlyBudget,
+                      handleBudgetSelect
+                    )
+                  }
+                  className={`${inputBaseClass} flex items-center justify-between gap-2 text-left cursor-pointer ${
+                    openDropdown === 'budget'
+                      ? 'bg-white border-[#FF4D00]'
+                      : errors.monthlyBudget
+                        ? 'border-red-500 bg-red-50/40'
+                        : 'border-[#D4D6DC] hover:border-black/25'
+                  }`}
+                >
+                  <span
+                    className={`truncate ${
+                      monthlyBudget
+                        ? 'text-[#0F0F0F] font-medium font-mono text-[13px] tabular-nums'
+                        : 'text-[#6B7280] text-[13.5px]'
+                    }`}
+                  >
+                    {monthlyBudget || 'Select monthly budget'}
+                  </span>
+                  <ChevronDown
+                    className={`w-4 h-4 text-[#0F0F0F] shrink-0 transition-transform duration-150 ${
+                      openDropdown === 'budget' ? 'rotate-180 text-[#FF4D00]' : ''
+                    }`}
+                    aria-hidden="true"
+                  />
+                </button>
+
+                <AnimatePresence>
+                  {openDropdown === 'budget' && (
+                    <motion.ul
+                      id="enquiry-budget-listbox"
+                      role="listbox"
+                      aria-labelledby="enquiry-budget-label"
+                      initial={{ opacity: 0, y: 4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: 4 }}
+                      transition={{ duration: 0.14, ease: [0.16, 1, 0.3, 1] }}
+                      className="absolute z-50 left-0 right-0 bottom-full mb-1.5 bg-white border border-black/[0.15] rounded-[2px] shadow-[0_16px_36px_rgba(15,15,15,0.16)] max-h-[220px] overflow-y-auto divide-y divide-black/[0.06]"
+                    >
+                      {MONTHLY_BUDGET_OPTIONS.map((budget, idx) => {
+                        const isSelected = monthlyBudget === budget;
+                        const isHighlighted = highlightedIndex === idx;
+
+                        return (
+                          <li
+                            key={budget}
+                            role="option"
+                            aria-selected={isSelected}
+                            onMouseEnter={() => setHighlightedIndex(idx)}
+                            onClick={() => handleBudgetSelect(budget)}
+                            className={`px-3.5 py-2.5 min-h-[40px] flex items-center justify-between gap-2 cursor-pointer transition-colors duration-100 select-none ${
+                              isSelected
+                                ? 'bg-[#FF4D00] text-[#0F0F0F] font-semibold'
+                                : isHighlighted
+                                  ? 'bg-[#FF4D00]/[0.09] text-[#0F0F0F]'
+                                  : 'bg-white text-[#1A1A1A]'
+                            }`}
+                          >
+                            <span className="font-mono text-[12.5px] tabular-nums min-w-0">
+                              {budget}
+                            </span>
+                            {isSelected && (
+                              <Check
+                                className="w-3.5 h-3.5 text-[#0F0F0F] shrink-0"
+                                aria-hidden="true"
+                              />
+                            )}
+                          </li>
+                        );
+                      })}
+                    </motion.ul>
+                  )}
+                </AnimatePresence>
+              </div>
+
+              {errors.monthlyBudget && (
+                <p
+                  id="error-monthly-budget"
+                  className="mt-1.5 flex items-center gap-1 text-[11.5px] text-red-700"
+                >
+                  <AlertCircle className="w-3 h-3 shrink-0" aria-hidden="true" />
+                  <span>{errors.monthlyBudget}</span>
+                </p>
+              )}
+            </div>
+
+            {/* 4. When are you planning to start? */}
+            <div ref={timelineContainerRef} className="relative">
+              <label
+                id="enquiry-timeline-label"
+                htmlFor="enquiry-timeline-trigger"
+                className="block text-[12.5px] font-semibold text-[#0F0F0F] leading-[1.35] sm:min-h-[2.25rem] sm:flex sm:items-end mb-2"
+              >
+                <span>
+                  4. When are you planning to start?{' '}
+                  <span className="text-[#FF4D00]">*</span>
+                </span>
+              </label>
+              <div className="relative">
+                <button
+                  ref={timelineTriggerRef}
+                  id="enquiry-timeline-trigger"
+                  type="button"
+                  role="combobox"
+                  aria-labelledby="enquiry-timeline-label"
+                  aria-controls="enquiry-timeline-listbox"
+                  aria-expanded={openDropdown === 'timeline'}
+                  aria-haspopup="listbox"
+                  aria-invalid={Boolean(errors.startingTimeline)}
+                  aria-describedby={
+                    errors.startingTimeline ? 'error-starting-timeline' : undefined
+                  }
+                  onClick={() =>
+                    toggleDropdown('timeline', STARTING_TIMELINE_OPTIONS, startingTimeline)
+                  }
+                  onKeyDown={(e) =>
+                    handleDropdownKeyDown(
+                      e,
+                      'timeline',
+                      STARTING_TIMELINE_OPTIONS,
+                      startingTimeline,
+                      handleTimelineSelect
+                    )
+                  }
+                  className={`${inputBaseClass} flex items-center justify-between gap-2 text-left cursor-pointer ${
+                    openDropdown === 'timeline'
+                      ? 'bg-white border-[#FF4D00]'
+                      : errors.startingTimeline
+                        ? 'border-red-500 bg-red-50/40'
+                        : 'border-[#D4D6DC] hover:border-black/25'
+                  }`}
+                >
+                  <span
+                    className={`truncate text-[13.5px] ${
+                      startingTimeline ? 'text-[#0F0F0F] font-medium' : 'text-[#6B7280]'
+                    }`}
+                  >
+                    {startingTimeline || 'Select timeline'}
+                  </span>
+                  <ChevronDown
+                    className={`w-4 h-4 text-[#0F0F0F] shrink-0 transition-transform duration-150 ${
+                      openDropdown === 'timeline' ? 'rotate-180 text-[#FF4D00]' : ''
+                    }`}
+                    aria-hidden="true"
+                  />
+                </button>
+
+                <AnimatePresence>
+                  {openDropdown === 'timeline' && (
+                    <motion.ul
+                      id="enquiry-timeline-listbox"
+                      role="listbox"
+                      aria-labelledby="enquiry-timeline-label"
+                      initial={{ opacity: 0, y: 4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: 4 }}
+                      transition={{ duration: 0.14, ease: [0.16, 1, 0.3, 1] }}
+                      className="absolute z-50 left-0 right-0 bottom-full mb-1.5 bg-white border border-black/[0.15] rounded-[2px] shadow-[0_16px_36px_rgba(15,15,15,0.16)] max-h-[220px] overflow-y-auto divide-y divide-black/[0.06]"
+                    >
+                      {STARTING_TIMELINE_OPTIONS.map((timeline, idx) => {
+                        const isSelected = startingTimeline === timeline;
+                        const isHighlighted = highlightedIndex === idx;
+
+                        return (
+                          <li
+                            key={timeline}
+                            role="option"
+                            aria-selected={isSelected}
+                            onMouseEnter={() => setHighlightedIndex(idx)}
+                            onClick={() => handleTimelineSelect(timeline)}
+                            className={`px-3.5 py-2.5 min-h-[40px] flex items-center justify-between gap-2 cursor-pointer transition-colors duration-100 select-none ${
+                              isSelected
+                                ? 'bg-[#FF4D00] text-[#0F0F0F] font-semibold'
+                                : isHighlighted
+                                  ? 'bg-[#FF4D00]/[0.09] text-[#0F0F0F]'
+                                  : 'bg-white text-[#1A1A1A]'
+                            }`}
+                          >
+                            <span className="text-[13px] leading-snug min-w-0">
+                              {timeline}
+                            </span>
+                            {isSelected && (
+                              <Check
+                                className="w-3.5 h-3.5 text-[#0F0F0F] shrink-0"
+                                aria-hidden="true"
+                              />
+                            )}
+                          </li>
+                        );
+                      })}
+                    </motion.ul>
+                  )}
+                </AnimatePresence>
+              </div>
+
+              {errors.startingTimeline && (
+                <p
+                  id="error-starting-timeline"
+                  className="mt-1.5 flex items-center gap-1 text-[11.5px] text-red-700"
+                >
+                  <AlertCircle className="w-3 h-3 shrink-0" aria-hidden="true" />
+                  <span>{errors.startingTimeline}</span>
+                </p>
+              )}
+            </div>
+          </div>
         </div>
 
         {/* Submit Row */}
-        <div className="pt-0.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 sm:gap-2 px-5 sm:px-6 py-2.5 min-h-[42px] font-mono text-[11.5px] sm:text-[12px] font-semibold tracking-[0.06em] sm:tracking-[0.08em] text-[#0F0F0F] bg-[#FF4D00] hover:bg-[#E64500] active:scale-[0.99] disabled:opacity-65 disabled:cursor-not-allowed rounded-[2px] transition-all duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F0F0F]"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 min-h-[46px] font-mono text-[11.5px] sm:text-[12px] font-semibold tracking-[0.07em] text-[#0F0F0F] bg-[#FF4D00] hover:bg-[#E64500] active:scale-[0.99] disabled:opacity-65 disabled:cursor-not-allowed rounded-[2px] transition-all duration-150 whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F0F0F]"
           >
             {isSubmitting ? (
               <>
-                <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+                <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
                 <span>Sending...</span>
               </>
             ) : (
               <>
                 <span>Get a Free Consultation</span>
-                <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
               </>
             )}
           </button>

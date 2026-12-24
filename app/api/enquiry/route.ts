@@ -139,9 +139,8 @@ export async function POST(req: NextRequest) {
       errors.startingTimeline = 'Please select when you are planning to start.';
     }
 
-    if (details.length < 10 || details.length > MAX_LENGTHS.details) {
-      errors.details =
-        'Please share a brief overview of your project (10–2000 characters).';
+    if (details.length > MAX_LENGTHS.details) {
+      errors.details = 'Project details must be 2000 characters or fewer.';
     }
 
     if (Object.keys(errors).length > 0) {
@@ -175,7 +174,7 @@ export async function POST(req: NextRequest) {
       services: normalizedServices,
       monthlyBudget: monthlyBudget as MonthlyBudgetOption,
       startingTimeline: startingTimeline as StartingTimelineOption,
-      details,
+      details: details || null,
     });
 
     return NextResponse.json(
